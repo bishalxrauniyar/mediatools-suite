@@ -101,11 +101,13 @@ const toolDefinitions = {
     name: 'PDF Viewer',
     description: 'View and navigate PDF documents',
     accepts: ['.pdf'],
-    process: async function(file) {
+    process: async function(file, options = {}) {
+      const pageNum = Math.max(1, options.page || 1);
+      const zoom = options.zoom || 1;
       const ab = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
-      const page = await pdf.getPage(1);
-      const viewport = page.getViewport({ scale: 1.2 });
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: zoom });
       const canvas = document.createElement('canvas');
       canvas.width = viewport.width;
       canvas.height = viewport.height;
@@ -114,9 +116,10 @@ const toolDefinitions = {
       return {
         type: 'pdf-viewed',
         blob,
-        name: `${file.name.split('.').slice(0, -1).join('.')}-page1.png`,
+        name: `${file.name.split('.').slice(0, -1).join('.')}-page${pageNum}.png`,
         pages: pdf.numPages,
-        message: `PDF loaded: ${pdf.numPages} page(s). First page rendered.`
+        page: pageNum,
+        message: `PDF loaded: ${pdf.numPages} page(s). Page ${pageNum} rendered at ${zoom}x zoom.`
       };
     }
   },
@@ -334,24 +337,41 @@ const toolDefinitions = {
     name: 'PDF Page Manager',
     description: 'Reorder, delete, rotate PDF pages',
     accepts: ['.pdf'],
-    process: async function(file) {
+    process: async function(file, options = {}) {
       const ab = await file.arrayBuffer();
       const pdf = await PDFLib.PDFDocument.load(ab);
       const pages = pdf.getPageCount();
+      const action = options.action || 'reverse';
       const managed = await PDFLib.PDFDocument.create();
-      // Pro feature: reverse page order (reorder) and rotate last page
-      for (let i = pages - 1; i >= 0; i--) {
-        const [copied] = await managed.addPage(pdf.getPage(i));
-        if (i === pages - 1) copied.setRotation(90);
+
+      if (action === 'reverse') {
+        for (let i = pages - 1; i >= 0; i--) {
+          await managed.addPage(pdf.getPage(i));
+        }
+      } else if (action === 'delete-last' && pages > 1) {
+        for (let i = 0; i < pages - 1; i++) {
+          await managed.addPage(pdf.getPage(i));
+        }
+      } else if (action === 'rotate-last') {
+        for (let i = 0; i < pages; i++) {
+          const [copied] = await managed.addPage(pdf.getPage(i));
+          if (i === pages - 1) copied.setRotation(90);
+        }
+      } else {
+        for (let i = 0; i < pages; i++) {
+          await managed.addPage(pdf.getPage(i));
+        }
       }
+
       const bytes = await managed.save();
       const blob = new Blob([bytes], { type: 'application/pdf' });
       return {
         type: 'pdf-pages-managed',
         blob,
         name: `${file.name.split('.').slice(0, -1).join('.')}-managed.pdf`,
-        pages,
-        message: `Reordered ${pages} page(s) (reverse) + rotated last page.`
+        pages: pages,
+        action,
+        message: `Page manager: ${action} applied to ${pages} page(s).`
       };
     }
   },
@@ -359,9 +379,46 @@ const toolDefinitions = {
     name: 'PDF Extractor',
     description: 'Extract text and images from PDF',
     accepts: ['.pdf'],
-    process: async function(file) {
+    process: async function(file, options = {}) {
+      const extract = options.extract || 'text';
       const ab = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+
+      if (extract === 'text') {
+        let allText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const text = content.items.map(it => it.str).join(' ');
+          allText += `--- Page ${i} ---\n${text}\n\n`;
+        }
+        const blob = new Blob([allText], { type: 'text/plain' });
+        return {
+          type: 'pdf-extracted',
+          blob,
+          name: `${file.name.split('.').slice(0, -1).join('.')}-extracted.txt`,
+          pages: pdf.numPages,
+          extract: 'text',
+          message: `Extracted text from ${pdf.numPages} page(s).`
+        };
+      } else if (extract === 'metadata') {
+        const meta = {
+          title: pdf.getMetadata()?.title || '',
+          author: pdf.getMetadata()?.author || '',
+          subject: pdf.getMetadata()?.subject || '',
+          pages: pdf.numPages,
+        };
+        const blob = new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' });
+        return {
+          type: 'pdf-extracted',
+          blob,
+          name: `${file.name.split('.').slice(0, -1).join('.')}-metadata.json`,
+          pages: pdf.numPages,
+          extract: 'metadata',
+          message: `Extracted metadata from ${pdf.numPages} page(s).`
+        };
+      }
+      // images fallback -> text
       let allText = '';
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
@@ -375,6 +432,7 @@ const toolDefinitions = {
         blob,
         name: `${file.name.split('.').slice(0, -1).join('.')}-extracted.txt`,
         pages: pdf.numPages,
+        extract: 'text',
         message: `Extracted text from ${pdf.numPages} page(s).`
       };
     }
@@ -677,7 +735,11 @@ const toolDefinitions = {
     name: 'Image Watermark',
     description: 'Add watermark to images',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    process: async function(file, watermarkText = 'Confidential') {
+    process: async function(file, options = {}) {
+      const text = options.watermarkText || 'Confidential';
+      const opacity = options.opacity || 0.5;
+      const pos = options.pos || 'center';
+      const watermarkImage = options.watermarkImage || null;
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
@@ -696,11 +758,50 @@ const toolDefinitions = {
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0);
 
-      // Add watermark text using theme-aware color
-      ctx.fillStyle = 'rgba(233, 69, 96, 0.5)'; /* accent color */
-      ctx.font = '20px Inter';
-      ctx.textAlign = 'center';
-      ctx.fillText(watermarkText, canvas.width / 2, canvas.height / 2);
+      if (watermarkImage) {
+        // Pro: image watermark
+        const wmImg = new Image();
+        wmImg.src = watermarkImage;
+        await new Promise((resolve, reject) => {
+          wmImg.onload = resolve;
+          wmImg.onerror = reject;
+        });
+        const wmW = canvas.width / 3;
+        const wmH = (wmImg.height / wmImg.width) * wmW;
+        let wmX = (canvas.width - wmW) / 2;
+        let wmY = (canvas.height - wmH) / 2;
+        if (pos === 'tile') {
+          const pattern = ctx.createPattern(wmImg, 'repeat');
+          ctx.fillStyle = pattern;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          ctx.globalAlpha = opacity;
+          ctx.drawImage(wmImg, wmX, wmY, wmW, wmH);
+          ctx.globalAlpha = 1.0;
+        }
+      } else {
+        // Text watermark
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = 'rgba(233, 69, 96, 1)';
+        ctx.font = 'bold 24px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (pos === 'tile') {
+          const stepX = 150, stepY = 150;
+          ctx.save();
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(-25 * Math.PI / 180);
+          for (let y = -canvas.height; y < canvas.height; y += stepY) {
+            for (let x = -canvas.width; x < canvas.width; x += stepX) {
+              ctx.fillText(text, x, y);
+            }
+          }
+          ctx.restore();
+        } else {
+          ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+        }
+        ctx.globalAlpha = 1.0;
+      }
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => {
@@ -717,7 +818,8 @@ const toolDefinitions = {
     name: 'Image Watermark Remover',
     description: 'Remove watermark from images',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    process: async function(file) {
+    process: async function(file, options = {}) {
+      const strength = options.strength || 'medium';
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
@@ -739,10 +841,13 @@ const toolDefinitions = {
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imageData.data;
 
+      // Reduction amount per strength
+      const reduction = strength === 'light' ? 60 : strength === 'strong' ? 140 : 100;
+
       // Simple watermark removal: detect and reduce red-colored areas
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] > 200 && data[i + 1] < 100 && data[i + 2] < 100) {
-          data[i + 3] = Math.max(data[i + 3] - 100, 50);
+          data[i + 3] = Math.max(data[i + 3] - reduction, 40);
         }
       }
 
@@ -763,7 +868,9 @@ const toolDefinitions = {
     name: 'Background Remover',
     description: 'Remove image background',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    process: async function(file) {
+    process: async function(file, options = {}) {
+      const thresh = options.thresh || 'medium';
+      const edge = options.edge !== false;
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
@@ -785,6 +892,9 @@ const toolDefinitions = {
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imageData.data;
 
+      // Thresholds per strength
+      const t = thresh === 'light' ? { hi: 250, lo: 10 } : thresh === 'strong' ? { hi: 220, lo: 40 } : { hi: 240, lo: 20 };
+
       // Simple background removal using color thresholding
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i];
@@ -792,21 +902,45 @@ const toolDefinitions = {
         const b = data[i + 2];
         const a = data[i + 3];
 
+        if (a <= 128) continue;
+
         // Make very light pixels transparent (background)
-        if (r > 240 && g > 240 && b > 240 && a > 128) {
+        if (r > t.hi && g > t.hi && b > t.hi) {
           data[i + 3] = 0;
         }
         // Make very dark pixels transparent
-        else if (r < 20 && g < 20 && b < 20 && a > 128) {
-          data[i + 3] = 0;
-        }
-        // Make semi-transparent pixels fully transparent
-        else if (a < 128 && a > 0) {
+        else if (r < t.lo && g < t.lo && b < t.lo) {
           data[i + 3] = 0;
         }
       }
 
-      ctx.putImageData(imageData, 0, 0);
+      if (edge) {
+        // Edge refine: soften semi-transparent pixels near edges
+        const edgeData = ctx.createImageData(canvas.width, canvas.height);
+        const ed = edgeData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          ed[i] = data[i]; ed[i + 1] = data[i + 1]; ed[i + 2] = data[i + 2]; ed[i + 3] = data[i + 3];
+        }
+        // Simple edge anti-alias: average alpha of neighbors
+        for (let y = 1; y < canvas.height - 1; y++) {
+          for (let x = 1; x < canvas.width - 1; x++) {
+            const idx = (y * canvas.width + x) * 4 + 3;
+            if (data[idx] > 0 && data[idx] < 255) {
+              let sum = 0, count = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nidx = ((y + dy) * canvas.width + (x + dx)) * 4 + 3;
+                  sum += data[nidx]; count++;
+                }
+              }
+              ed[idx] = Math.round(sum / count);
+            }
+          }
+        }
+        ctx.putImageData(edgeData, 0, 0);
+      } else {
+        ctx.putImageData(imageData, 0, 0);
+      }
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => {
@@ -919,7 +1053,11 @@ const toolDefinitions = {
     name: 'Image Enhancer',
     description: 'Improve image quality',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    process: async function(file) {
+    process: async function(file, options = {}) {
+      const brightness = options.brightness || 1;
+      const contrast = options.contrast || 1;
+      const saturation = options.saturation || 1;
+      const sharpen = options.sharpen !== false;
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
@@ -938,32 +1076,61 @@ const toolDefinitions = {
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0);
 
-      // Enhance sharpness using convolution matrix
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imageData.data;
 
-      for (let i = 1; i < data.length - 1; i += 4) {
-        let sumR = 0, sumG = 0, sumB = 0, sumA = 0;
+      // Apply brightness, contrast, saturation
+      for (let i = 0; i < data.length; i += 4) {
+        let r = data[i], g = data[i + 1], b = data[i + 2];
 
-        for (let j = -1; j <= 1; j++) {
-          for (let k = -1; k <= 1; k++) {
-            const idx = (i + j * (canvas.width * 4) + k * 4);
-            if (idx >= 0 && idx < data.length) {
-              sumR += data[idx];
-              sumG += data[idx + 1];
-              sumB += data[idx + 2];
-              sumA += data[idx + 3];
+        // Brightness
+        r = r * brightness;
+        g = g * brightness;
+        b = b * brightness;
+
+        // Contrast (around 128 midpoint)
+        r = 128 + (r - 128) * contrast;
+        g = 128 + (g - 128) * contrast;
+        b = 128 + (b - 128) * contrast;
+
+        // Saturation (grayscale blend)
+        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = gray + (r - gray) * saturation;
+        g = gray + (g - gray) * saturation;
+        b = gray + (b - gray) * saturation;
+
+        data[i] = Math.min(255, Math.max(0, r));
+        data[i + 1] = Math.min(255, Math.max(0, g));
+        data[i + 2] = Math.min(255, Math.max(0, b));
+      }
+
+      if (sharpen) {
+        // Simple unsharp mask-style sharpen
+        const sharpened = ctx.createImageData(canvas.width, canvas.height);
+        const sData = sharpened.data;
+        for (let y = 1; y < canvas.height - 1; y++) {
+          for (let x = 1; x < canvas.width - 1; x++) {
+            for (let c = 0; c < 3; c++) {
+              const idx = (y * canvas.width + x) * 4 + c;
+              const center = data[idx];
+              const edges =
+                data[((y - 1) * canvas.width + (x - 1)) * 4 + c] +
+                data[((y - 1) * canvas.width + x) * 4 + c] +
+                data[((y - 1) * canvas.width + (x + 1)) * 4 + c] +
+                data[(y * canvas.width + (x - 1)) * 4 + c] +
+                data[(y * canvas.width + (x + 1)) * 4 + c] +
+                data[((y + 1) * canvas.width + (x - 1)) * 4 + c] +
+                data[((y + 1) * canvas.width + x) * 4 + c] +
+                data[((y + 1) * canvas.width + (x + 1)) * 4 + c];
+              sData[idx] = Math.min(255, Math.max(0, center * 2 - edges / 8));
+              sData[idx + 3] = data[idx + 3];
             }
           }
         }
-
-        data[i] = Math.min(255, Math.max(0, sumR));
-        data[i + 1] = Math.min(255, Math.max(0, sumG));
-        data[i + 2] = Math.min(255, Math.max(0, sumB));
-        data[i + 3] = sumA;
+        ctx.putImageData(sharpened, 0, 0);
+      } else {
+        ctx.putImageData(imageData, 0, 0);
       }
-
-      ctx.putImageData(imageData, 0, 0);
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => {
@@ -973,6 +1140,38 @@ const toolDefinitions = {
             name: `${file.name.split('.').slice(0, -1).join('.')}-enhanced.${file.name.split('.').pop()}`
           });
         }, 'image/jpeg', 0.95);
+      });
+    }
+  },
+  'image-format-converter': {
+    name: 'Format Converter',
+    description: 'Convert between all image formats',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'],
+    process: async function(file, options = {}) {
+      const fmt = options.targetFormat || 'png';
+      const quality = options.quality || 0.92;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      URL.revokeObjectURL(url);
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+      const mimeType = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : fmt === 'bmp' ? 'image/bmp' : 'image/jpeg';
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          resolve({
+            type: 'image/format-converted',
+            blob,
+            name: `${file.name.split('.').slice(0, -1).join('.')}.${fmt}`,
+            format: fmt,
+            mimeType,
+            quality
+          });
+        }, mimeType, quality);
       });
     }
   },
@@ -1139,14 +1338,17 @@ const toolDefinitions = {
     name: 'Video Watermark Remover',
     description: 'Remove watermark from video',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    process: async function(file) {
-      // Best-effort: blur center region where watermark usually sits (pro feature)
-      const blob = await ffmpegRun(file, ['-i', 'input', '-vf', 'delogo=0.1:0.1:0.2:0.2', '-c:a', 'copy', 'output.mp4']);
+    process: async function(file, options = {}) {
+      const delogo = options.delogo || '0.1 0.1 0.2 0.2';
+      const blur = options.blur !== false;
+      const [x, y, w, h] = delogo.split(' ').map(parseFloat);
+      const vf = blur ? `delogo=${x}:${y}:${w}:${h},boxblur=2:1` : `delogo=${x}:${y}:${w}:${h}`;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-vf', vf, '-c:a', 'copy', 'output.mp4']);
       return {
         type: 'video-watermark-removed',
         blob,
         name: `${file.name.split('.').slice(0, -1).join('.')}-dewatermarked.mp4`,
-        message: 'Removed watermark via delogo filter (best-effort).'
+        message: `Removed watermark via delogo (region: ${delogo}).`
       };
     }
   },
@@ -1154,14 +1356,18 @@ const toolDefinitions = {
     name: 'Video Editor',
     description: 'Full video editing suite',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    process: async function(file) {
-      // Pro suite: resize + convert in one pass
-      const blob = await ffmpegRun(file, ['-i', 'input', '-vf', 'scale=1280:-2', '-c:v', 'libx264', '-crf', '20', '-c:a', 'aac', 'output.mp4']);
+    process: async function(file, options = {}) {
+      const res = options.res || '720';
+      const crf = options.crf || 20;
+      const norm = options.norm !== false;
+      let vf = `scale=-2:${res === 'same' ? 'ih' : res === '1080' ? '1080' : res === '720' ? '720' : '480'}`;
+      if (norm) vf += ',loudnorm=I=-16:LRA=11:TP=-1.5';
+      const blob = await ffmpegRun(file, ['-i', 'input', '-vf', vf, '-c:v', 'libx264', '-crf', String(crf), '-c:a', 'aac', 'output.mp4']);
       return {
         type: 'video-edited',
         blob,
         name: `${file.name.split('.').slice(0, -1).join('.')}-edited.mp4`,
-        message: 'Pro edit: resized to 1280p, compressed & re-encoded.'
+        message: `Pro edit: ${res}p, CRF ${crf}, audio normalize ${norm}.`
       };
     }
   },
@@ -1284,13 +1490,15 @@ const toolDefinitions = {
     name: 'Audio Normalizer',
     description: 'Normalize audio volume',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    process: async function(file) {
-      const blob = await ffmpegRun(file, ['-i', 'input', '-af', 'loudnorm=I=-16:LRA=11:TP=-1.5', `output.${file.name.split('.').pop()}`]);
+    process: async function(file, options = {}) {
+      const lufs = options.lufs || -16;
+      const tp = options.tp || -1.5;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-af', `loudnorm=I=${lufs}:LRA=11:TP=${tp}`, `output.${file.name.split('.').pop()}`]);
       return {
         type: 'audio-normalized',
         blob,
         name: `${file.name.split('.').slice(0, -1).join('.')}-normalized.${file.name.split('.').pop()}`,
-        message: 'Normalized audio volume (loudnorm).'
+        message: `Normalized audio to ${lufs} LUFS, true peak ${tp} dB.`
       };
     }
   },
@@ -1298,13 +1506,16 @@ const toolDefinitions = {
     name: 'Audio Editor',
     description: 'Full audio editing suite',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    process: async function(file) {
-      const blob = await ffmpegRun(file, ['-i', 'input', '-af', 'highpass=f=200,lowpass=f=3000,volume=1.5', `output.${file.name.split('.').pop()}`]);
+    process: async function(file, options = {}) {
+      const hp = options.hp || 200;
+      const lp = options.lp || 3000;
+      const vol = options.vol || 1.5;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-af', `highpass=f=${hp},lowpass=f=${lp},volume=${vol}`, `output.${file.name.split('.').pop()}`]);
       return {
         type: 'audio-edited',
         blob,
         name: `${file.name.split('.').slice(0, -1).join('.')}-edited.${file.name.split('.').pop()}`,
-        message: 'Pro edit: filtered & boosted volume.'
+        message: `Pro edit: high-pass ${hp}Hz, low-pass ${lp}Hz, gain ${vol}x.`
       };
     }
   },
@@ -1339,6 +1550,9 @@ const fileTypeMappings = {
   'pdf-watermark': ['.pdf'],
   'pdf-watermark-remover': ['.pdf'],
   'pdf-sign': ['.pdf'],  // PDF signing also accepts .pdf
+  'pdf-page-manager': ['.pdf'],
+  'pdf-extractor': ['.pdf'],
+  'pdf-password': ['.pdf'],
   'image-viewer': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
   'image-resizer': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
   'image-converter': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
@@ -1350,6 +1564,7 @@ const fileTypeMappings = {
   'image-background-remover': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
   'image-cam-scanner': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
   'image-enhancer': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+  'image-format-converter': ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'],
   'image-resize-preset': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
   'video-player': ['.mp4', '.webm', '.mov', '.avi'],
   'video-converter': ['.mp4', '.webm', '.mov', '.avi'],
@@ -1358,6 +1573,8 @@ const fileTypeMappings = {
   'video-merger': ['.mp4', '.webm', '.mov', '.avi'],
   'video-rotator': ['.mp4', '.webm', '.mov', '.avi'],
   'video-watermark-remover': ['.mp4', '.webm', '.mov', '.avi'],
+  'video-editor': ['.mp4', '.webm', '.mov', '.avi'],
+  'video-gif-maker': ['.mp4', '.webm', '.mov', '.avi'],
   'audio-player': ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
   'audio-converter': ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
   'audio-compressor': ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
@@ -1375,9 +1592,9 @@ let ffmpegInstance = null;
 
 async function getFFmpeg() {
   if (ffmpegInstance) return ffmpegInstance;
-  const createFFmpeg = (window.createFFmpeg && window.createFFmpeg.default) || window.createFFmpeg;
+  const createFFmpeg = window.createFFmpeg;
   if (!createFFmpeg) throw new Error('ffmpeg.wasm not loaded');
-  ffmpegInstance = createFFmpeg({ log: true, useExperimentalFFmpeg: true });
+  ffmpegInstance = createFFmpeg({ log: true });
   await ffmpegInstance.load();
   return ffmpegInstance;
 }
@@ -1396,7 +1613,8 @@ async function ffmpegRun(file, args) {
   const last = args[args.length - 1];
   if (last && typeof last === 'string' && last.includes('.')) outName = last;
   const data = ffmpeg.FS('readFile', outName);
-  const mime = outName.endsWith('.gif') ? 'image/gif' : 'video/mp4';
+  const ext = outName.split('.').pop().toLowerCase();
+  const mime = ext === 'gif' ? 'image/gif' : ext === 'mp4' ? 'video/mp4' : ext === 'webm' ? 'video/webm' : ext === 'mp3' ? 'audio/mpeg' : ext === 'wav' ? 'audio/wav' : ext === 'ogg' ? 'audio/ogg' : ext === 'aac' ? 'audio/aac' : 'application/octet-stream';
   return new Blob([data.buffer], { type: mime });
 }
 
