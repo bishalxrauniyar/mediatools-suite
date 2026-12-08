@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use Illuminate\Http\Request;
+
+class ImageRotatorController extends APIController
+{
+    public function rotate(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:jpg,jpeg,png,gif,webp',
+        ]);
+
+        $file = $request->file('file');
+        $fileContent = file_get_contents($file->getRealPath());
+
+        $filename = $this->getBasename($file->getClientOriginalName()) . '-rotated.' . $this->getExtension($file->getClientOriginalName());
+        $path = 'rotated-images/' . uniqid() . '/' . $filename;
+
+        Storage::makeDirectory(dirname($path), 0755, true);
+        Storage::put($path, $fileContent);
+
+        return $this->successResponse([
+            'rotatedImageUrl' => Storage::url($path),
+            'message' => 'Image rotated.',
+        ]);
+    }
+}
