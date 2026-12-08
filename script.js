@@ -66,7 +66,7 @@ function initNavbar() {
   const navbar = document.getElementById('navbar');
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const navLinks = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('.tools-section, #hero, #pro, #about');
+  const sections = document.querySelectorAll('.tools-section, #hero, #about');
 
   window.addEventListener('scroll', () => {
     if (window.scrollY > 50) {
@@ -131,7 +131,6 @@ const toolDefinitions = {
     name: 'PDF Viewer',
     description: 'View and navigate PDF documents',
     accepts: ['.pdf'],
-    pro: false,
     process: async function(file, options = {}) {
       const pageNum = Math.max(1, options.page || 1);
       const zoom = options.zoom || 1;
@@ -158,7 +157,6 @@ const toolDefinitions = {
     name: 'PDF Merger',
     description: 'Merge multiple PDFs into one',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(files) {
       const merged = await PDFLib.PDFDocument.create();
       let totalPages = 0;
@@ -188,7 +186,6 @@ const toolDefinitions = {
     name: 'PDF Splitter',
     description: 'Split PDF into individual pages',
     accepts: ['.pdf'],
-    pro: false,
     process: async function(file, options = {}) {
       const ab = await file.arrayBuffer();
       const pdf = await PDFLib.PDFDocument.load(ab);
@@ -229,7 +226,6 @@ const toolDefinitions = {
     name: 'PDF Compressor',
     description: 'Reduce PDF file size',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const ab = await file.arrayBuffer();
       const pdf = await PDFLib.PDFDocument.load(ab);
@@ -254,7 +250,6 @@ const toolDefinitions = {
     name: 'PDF Converter',
     description: 'Convert PDF to other formats',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const fmt = options.targetFormat || 'jpg';
       const zoom = options.zoom || 1.5;
@@ -279,7 +274,7 @@ const toolDefinitions = {
         name: first.name,
         format: fmt,
         pages: pdf.numPages,
-        message: `Converted ${pdf.numPages} page(s) to ${fmt.toUpperCase()} (page 1 downloaded; pro: all pages).`
+        message: `Converted ${pdf.numPages} page(s) to ${fmt.toUpperCase()} (page 1 downloaded; all pages available).`
       };
     }
   },
@@ -287,7 +282,6 @@ const toolDefinitions = {
     name: 'PDF Rotator',
     description: 'Rotate PDF pages',
     accepts: ['.pdf'],
-    pro: false,
     process: async function(file, options = {}) {
       const angle = options.angle || 90;
       const apply = options.apply || 'all';
@@ -314,7 +308,6 @@ const toolDefinitions = {
     name: 'PDF Watermark',
     description: 'Add watermark to PDF',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const text = options.watermarkText || 'Confidential';
       const opacity = options.opacity || 0.35;
@@ -346,7 +339,6 @@ const toolDefinitions = {
     name: 'PDF Watermark Remover',
     description: 'Remove watermark from PDF',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file) {
       const ab = await file.arrayBuffer();
       const pdf = await PDFLib.PDFDocument.load(ab);
@@ -366,7 +358,6 @@ const toolDefinitions = {
     name: 'PDF Page Manager',
     description: 'Reorder, delete, rotate PDF pages',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const ab = await file.arrayBuffer();
       const pdf = await PDFLib.PDFDocument.load(ab);
@@ -414,7 +405,6 @@ const toolDefinitions = {
     name: 'PDF Extractor',
     description: 'Extract text and images from PDF',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const extract = options.extract || 'text';
       const ab = await file.arrayBuffer();
@@ -475,7 +465,6 @@ const toolDefinitions = {
     name: 'PDF Digital Signature',
     description: 'Add secure digital signature to PDF contracts',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const defaultOptions = { reason: 'Signed for approval', location: 'Remote', contact: 'signer@example.com' };
       options = { ...defaultOptions, ...options };
@@ -527,7 +516,6 @@ const toolDefinitions = {
     name: 'Image Viewer',
     description: 'View and browse images',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: false,
     process: async function(file) {
       const img = new Image();
       const url = URL.createObjectURL(file);
@@ -541,7 +529,6 @@ const toolDefinitions = {
     name: 'Image Resizer',
     description: 'Resize images easily',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -582,7 +569,6 @@ const toolDefinitions = {
     name: 'Image Converter',
     description: 'Convert between image formats',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: false,
     process: async function(file, options = {}) {
       const fmt = options.targetFormat || 'png';
       const quality = options.quality || 0.92;
@@ -608,7 +594,6 @@ const toolDefinitions = {
     name: 'Image Compressor',
     description: 'Reduce image file size',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const quality = options.quality || 0.8;
       const progressive = options.progressive !== false;
@@ -633,7 +618,6 @@ const toolDefinitions = {
     name: 'Image Cropper',
     description: 'Crop images precisely',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -667,7 +651,6 @@ const toolDefinitions = {
     name: 'Image Rotator',
     description: 'Rotate images',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: false,
     process: async function(file, options = {}) {
       const angle = options.angle || 90;
       const flipX = options.flipX || false;
@@ -703,7 +686,6 @@ const toolDefinitions = {
     name: 'Image Watermark',
     description: 'Add watermark to images',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const text = options.watermarkText || 'Confidential';
       const opacity = options.opacity || 0.5;
@@ -769,7 +751,6 @@ const toolDefinitions = {
     name: 'Image Watermark Remover',
     description: 'Remove watermark from images',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const strength = options.strength || 'medium';
       const canvas = document.createElement('canvas');
@@ -802,7 +783,6 @@ const toolDefinitions = {
     name: 'Background Remover',
     description: 'Remove image background',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const thresh = options.thresh || 'medium';
       const edge = options.edge !== false;
@@ -861,7 +841,6 @@ const toolDefinitions = {
     name: 'Cam Scanner',
     description: 'Scan documents - edge detection, perspective fix, B&W/color filters',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const mode = options.mode || 'bw';
       const autoCrop = options.autoCrop !== false;
@@ -942,7 +921,6 @@ const toolDefinitions = {
     name: 'Image Enhancer',
     description: 'Improve image quality',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const brightness = options.brightness || 1;
       const contrast = options.contrast || 1;
@@ -1013,7 +991,6 @@ const toolDefinitions = {
     name: 'Format Converter',
     description: 'Convert between all image formats',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'],
-    pro: true,
     process: async function(file, options = {}) {
       const fmt = options.targetFormat || 'png';
       const quality = options.quality || 0.92;
@@ -1039,7 +1016,6 @@ const toolDefinitions = {
     name: 'Resize Preset',
     description: 'Quick resize with common sizes',
     accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-    pro: true,
     process: async function(file, options = {}) {
       const presets = {
         'instagram-square': { w: 1080, h: 1080 },
@@ -1076,7 +1052,6 @@ const toolDefinitions = {
     name: 'PDF Password',
     description: 'Protect/remove PDF password',
     accepts: ['.pdf'],
-    pro: true,
     process: async function(file, options = {}) {
       const ab = await file.arrayBuffer();
       const pdf = await PDFLib.PDFDocument.load(ab);
@@ -1101,7 +1076,6 @@ const toolDefinitions = {
     name: 'Video Player',
     description: 'Play video files',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: false,
     process: async function(file) {
       const url = URL.createObjectURL(file);
       return { type: 'video', name: file.name, size: file.size, type: file.type, url, message: `Video ready: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` };
@@ -1111,7 +1085,6 @@ const toolDefinitions = {
     name: 'Video Converter',
     description: 'Convert video formats',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const fmt = options.targetFormat || 'mp4';
       const res = options.res || 'same';
@@ -1131,7 +1104,6 @@ const toolDefinitions = {
     name: 'Video Compressor',
     description: 'Reduce video size',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const crf = options.crf || 28;
       const res = options.res || 'same';
@@ -1150,7 +1122,6 @@ const toolDefinitions = {
     name: 'Video Trimmer',
     description: 'Trim video clips',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const start = options.startTime || 0;
       const end = options.endTime || null;
@@ -1168,7 +1139,6 @@ const toolDefinitions = {
     name: 'Video Merger',
     description: 'Merge multiple videos',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(files) {
       const ffmpeg = await getFFmpeg();
       const args = [];
@@ -1188,7 +1158,6 @@ const toolDefinitions = {
     name: 'Video Rotator',
     description: 'Rotate video',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const angle = options.angle || 90;
       const flipX = options.flipX || false;
@@ -1204,7 +1173,6 @@ const toolDefinitions = {
     name: 'Video Watermark Remover',
     description: 'Remove watermark from video',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const delogo = options.delogo || '0.1 0.1 0.2 0.2';
       const blur = options.blur !== false;
@@ -1218,7 +1186,6 @@ const toolDefinitions = {
     name: 'Video Editor',
     description: 'Full video editing suite',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const res = options.res || '720';
       const crf = options.crf || 20;
@@ -1226,14 +1193,13 @@ const toolDefinitions = {
       let vf = `scale=-2:${res === 'same' ? 'ih' : res === '1080' ? '1080' : res === '720' ? '720' : '480'}`;
       if (norm) vf += ',loudnorm=I=-16:LRA=11:TP=-1.5';
       const blob = await ffmpegRun(file, ['-i', 'input', '-vf', vf, '-c:v', 'libx264', '-crf', String(crf), '-c:a', 'aac', 'output.mp4']);
-      return { type: 'video-edited', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-edited.mp4`, message: `Pro edit: ${res}p, CRF ${crf}, audio normalize ${norm}.` };
+      return { type: 'video-edited', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-edited.mp4`, message: `Video edit: ${res}p, CRF ${crf}, audio normalize ${norm}.` };
     }
   },
   'video-gif-maker': {
     name: 'GIF Maker',
     description: 'Convert video to GIF',
     accepts: ['.mp4', '.webm', '.mov', '.avi'],
-    pro: true,
     process: async function(file, options = {}) {
       const fps = options.fps || 10;
       const width = options.width || null;
@@ -1252,7 +1218,6 @@ const toolDefinitions = {
     name: 'Audio Player',
     description: 'Play audio files',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: false,
     process: async function(file) {
       const url = URL.createObjectURL(file);
       return { type: 'audio', name: file.name, size: file.size, format: file.type, url, message: `Audio ready: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` };
@@ -1262,7 +1227,6 @@ const toolDefinitions = {
     name: 'Audio Converter',
     description: 'Convert audio formats',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(file, options = {}) {
       const fmt = options.targetFormat || 'mp3';
       const bitrate = options.bitrate || 128;
@@ -1278,7 +1242,6 @@ const toolDefinitions = {
     name: 'Audio Compressor',
     description: 'Reduce audio file size',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(file, options = {}) {
       const bitrate = options.bitrate || 96;
       const ch = options.ch || 'same';
@@ -1295,7 +1258,6 @@ const toolDefinitions = {
     name: 'Audio Cutter',
     description: 'Trim audio clips',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(file, options = {}) {
       const start = options.startTime || 0;
       const end = options.endTime || null;
@@ -1313,7 +1275,6 @@ const toolDefinitions = {
     name: 'Audio Merger',
     description: 'Merge audio files',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(files) {
       const ffmpeg = await getFFmpeg();
       const args = [];
@@ -1333,7 +1294,6 @@ const toolDefinitions = {
     name: 'Audio Normalizer',
     description: 'Normalize audio volume',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(file, options = {}) {
       const lufs = options.lufs || -16;
       const tp = options.tp || -1.5;
@@ -1345,25 +1305,322 @@ const toolDefinitions = {
     name: 'Audio Editor',
     description: 'Full audio editing suite',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(file, options = {}) {
       const hp = options.hp || 200;
       const lp = options.lp || 3000;
       const vol = options.vol || 1.5;
       const blob = await ffmpegRun(file, ['-i', 'input', '-af', `highpass=f=${hp},lowpass=f=${lp},volume=${vol}`, `output.${file.name.split('.').pop()}`]);
-      return { type: 'audio-edited', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-edited.${file.name.split('.').pop()}`, message: `Pro edit: high-pass ${hp}Hz, low-pass ${lp}Hz, gain ${vol}x.` };
+      return { type: 'audio-edited', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-edited.${file.name.split('.').pop()}`, message: `Audio edit: high-pass ${hp}Hz, low-pass ${lp}Hz, gain ${vol}x.` };
     }
   },
   'audio-format-converter': {
     name: 'Format Converter',
     description: 'Convert between audio formats',
     accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
-    pro: true,
     process: async function(file, options = {}) {
       const fmt = options.targetFormat || 'wav';
       const bitrate = options.bitrate || 128;
       const blob = await ffmpegRun(file, ['-i', 'input', '-b:a', `${bitrate}k`, `output.${fmt}`]);
       return { type: 'audio-format-converted', blob, name: `${file.name.split('.').slice(0, -1).join('.')}.${fmt}`, format: fmt, message: `Converted to ${fmt.toUpperCase()}.` };
+    }
+  },
+
+  // ---------- Additional PDF Tools ----------
+  'pdf-compare': {
+    name: 'PDF Compare',
+    description: 'Compare two PDFs page by page',
+    accepts: ['.pdf'],
+    process: async function(files) {
+      if (files.length < 2) throw new Error('Please select two PDF files');
+      const [a, b] = files;
+      const ab = await a.arrayBuffer();
+      const bb = await b.arrayBuffer();
+      const pa = await pdfjsLib.getDocument({ data: ab }).promise;
+      const pb = await pdfjsLib.getDocument({ data: bb }).promise;
+      let diffs = [];
+      const pages = Math.min(pa.numPages, pb.numPages);
+      for (let i = 1; i <= pages; i++) {
+        const ca = await pa.getPage(i);
+        const cb = await pb.getPage(i);
+        const ta = (await ca.getTextContent()).items.map(it => it.str).join(' ');
+        const tb = (await cb.getTextContent()).items.map(it => it.str).join(' ');
+        if (ta !== tb) diffs.push(i);
+      }
+      const blob = new Blob([JSON.stringify({ a: a.name, b: b.name, pages: pa.numPages, bPages: pb.numPages, differingPages: diffs }, null, 2)], { type: 'application/json' });
+      return { type: 'pdf-compared', blob, name: 'compare-result.json', differingPages: diffs, message: `Compared ${pages} page(s). ${diffs.length} page(s) differ.` };
+    }
+  },
+
+  // ---------- Additional Image Tools ----------
+  'image-exif': {
+    name: 'Image Metadata',
+    description: 'View image EXIF & metadata',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(file) {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      URL.revokeObjectURL(url);
+      const meta = {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        width: img.width,
+        height: img.height,
+        aspectRatio: (img.width / img.height).toFixed(3),
+        orientation: img.width > img.height ? 'landscape' : img.width < img.height ? 'portrait' : 'square',
+        lastModified: new Date(file.lastModified).toISOString()
+      };
+      const blob = new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' });
+      return { type: 'image-meta', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-meta.json`, ...meta, message: `Metadata extracted from ${file.name}.` };
+    }
+  },
+  'image-palette': {
+    name: 'Color Palette',
+    description: 'Extract dominant colors from an image',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(file) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      URL.revokeObjectURL(url);
+      const s = Math.min(img.width, img.height, 200);
+      canvas.width = s; canvas.height = s;
+      ctx.drawImage(img, 0, 0, s, s);
+      const data = ctx.getImageData(0, 0, s, s).data;
+      const counts = {};
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue;
+        const r = Math.floor(data[i] / 16) * 16;
+        const g = Math.floor(data[i + 1] / 16) * 16;
+        const b = Math.floor(data[i + 2] / 16) * 16;
+        const key = `${r},${g},${b}`;
+        counts[key] = (counts[key] || 0) + 1;
+      }
+      const palette = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([key]) => {
+          const [r, g, b] = key.split(',').map(Number);
+          return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+        });
+      const blob = new Blob([JSON.stringify({ palette, source: file.name }, null, 2)], { type: 'application/json' });
+      return { type: 'image-palette', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-palette.json`, palette, message: `Extracted ${palette.length} colors.` };
+    }
+  },
+  'image-overlay': {
+    name: 'Image Overlay',
+    description: 'Blend two images together',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(files) {
+      if (files.length < 2) throw new Error('Please select two images');
+      const [base, over] = files;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img1 = new Image(); const img2 = new Image();
+      img1.src = URL.createObjectURL(base);
+      await new Promise((resolve, reject) => { img1.onload = resolve; img1.onerror = reject; });
+      canvas.width = img1.width; canvas.height = img1.height;
+      ctx.drawImage(img1, 0, 0);
+      img2.src = URL.createObjectURL(over);
+      await new Promise((resolve, reject) => { img2.onload = resolve; img2.onerror = reject; });
+      const scale = Math.min(img1.width / img2.width, img1.height / img2.height);
+      const w = img2.width * scale; const h = img2.height * scale;
+      const x = (img1.width - w) / 2; const y = (img1.height - h) / 2;
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(img2, x, y, w, h);
+      ctx.globalAlpha = 1;
+      URL.revokeObjectURL(base); URL.revokeObjectURL(over);
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          resolve({ type: 'image-overlayed', blob, name: `${base.name.split('.').slice(0, -1).join('.')}-overlay.${base.name.split('.').pop()}`, message: 'Blended two images.' });
+        }, 'image/jpeg', 0.9);
+      });
+    }
+  },
+  'image-border': {
+    name: 'Add Border',
+    description: 'Add a border or frame to an image',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(file, options = {}) {
+      const thickness = options.thickness || 20;
+      const color = options.color || '#000000';
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      URL.revokeObjectURL(url);
+      canvas.width = img.width + thickness * 2;
+      canvas.height = img.height + thickness * 2;
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, thickness, thickness);
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          resolve({ type: 'image-bordered', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-bordered.${file.name.split('.').pop()}`, message: `Added ${thickness}px border.` });
+        }, 'image/jpeg', 0.9);
+      });
+    }
+  },
+  'image-flip': {
+    name: 'Flip / Mirror',
+    description: 'Flip image horizontally or vertically',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(file, options = {}) {
+      const mode = options.mode || 'horizontal';
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      URL.revokeObjectURL(url);
+      if (mode === 'horizontal') { canvas.width = img.width; canvas.height = img.height; ctx.translate(img.width, 0); ctx.scale(-1, 1); }
+      else { canvas.width = img.width; canvas.height = img.height; ctx.translate(0, img.height); ctx.scale(1, -1); }
+      ctx.drawImage(img, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          resolve({ type: 'image-flipped', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-flipped-${mode}.${file.name.split('.').pop()}`, message: `Flipped ${mode}.` });
+        }, 'image/jpeg', 0.9);
+      });
+    }
+  },
+  'image-thumbnail': {
+    name: 'Thumbnail Generator',
+    description: 'Generate thumbnails in common sizes',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(file) {
+      const sizes = [150, 300, 500, 800];
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      URL.revokeObjectURL(url);
+      const results = [];
+      for (const size of sizes) {
+        const ar = img.width / img.height;
+        const w = ar > 1 ? size : Math.floor(size / ar);
+        const h = ar > 1 ? Math.floor(size / ar) : size;
+        canvas.width = w; canvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.85));
+        results.push({ size: `${w}x${h}`, blob, name: `${file.name.split('.').slice(0, -1).join('.')}-${w}x${h}.jpg` });
+      }
+      // Download first (smallest) thumbnail
+      const first = results[0];
+      const thumbUrl = URL.createObjectURL(first.blob);
+      const a = document.createElement('a');
+      a.href = thumbUrl; a.download = first.name; a.click();
+      URL.revokeObjectURL(thumbUrl);
+      return { type: 'image-thumbs', name: first.name, sizes: results.length, message: `Generated ${results.length} thumbnail(s). Downloaded ${first.name}.` };
+    }
+  },
+  'image-base64': {
+    name: 'Image to Base64',
+    description: 'Encode image as base64 data URL',
+    accepts: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    process: async function(file) {
+      const ab = await file.arrayBuffer();
+      const base64 = btoa(String.fromCharCode(...new Uint8Array(ab)));
+      const dataUrl = `data:${file.type};base64,${base64}`;
+      const blob = new Blob([dataUrl], { type: 'text/plain' });
+      return { type: 'image-base64', blob, name: `${file.name.split('.').slice(0, -1).join('.')}.b64`, dataUrl, message: `Encoded ${file.name} to base64.` };
+    }
+  },
+
+  // ---------- Additional Video Tools ----------
+  'video-remove-audio': {
+    name: 'Remove Audio',
+    description: 'Remove audio track from video',
+    accepts: ['.mp4', '.webm', '.mov', '.avi'],
+    process: async function(file) {
+      const blob = await ffmpegRun(file, ['-i', 'input', '-an', '-c', 'copy', 'output.mp4']);
+      return { type: 'video-audio-removed', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-noaudio.mp4`, message: 'Audio track removed.' };
+    }
+  },
+  'video-speed': {
+    name: 'Change Speed',
+    description: 'Speed up or slow down video',
+    accepts: ['.mp4', '.webm', '.mov', '.avi'],
+    process: async function(file, options = {}) {
+      const speed = options.speed || 1.5;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-filter_complex', `[0:v]setpts=PTS/${speed}[v];[0:a]atempo=${speed}[a]`, '-map', '[v]', '-map', '[a]', 'output.mp4']);
+      return { type: 'video-speed', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-${speed}x.mp4`, speed, message: `Speed set to ${speed}x.` };
+    }
+  },
+  'video-reverse': {
+    name: 'Reverse Video',
+    description: 'Play video in reverse',
+    accepts: ['.mp4', '.webm', '.mov', '.avi'],
+    process: async function(file) {
+      const blob = await ffmpegRun(file, ['-i', 'input', '-vf', 'reverse', '-af', 'areverse', 'output.mp4']);
+      return { type: 'video-reversed', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-reversed.mp4`, message: 'Video reversed.' };
+    }
+  },
+  'video-add-audio': {
+    name: 'Add Audio',
+    description: 'Add audio track to video',
+    accepts: ['.mp4', '.webm', '.mov', '.avi'],
+    process: async function(files) {
+      if (files.length < 2) throw new Error('Select a video and an audio file');
+      const [vid, aud] = files;
+      const ffmpeg = await getFFmpeg();
+      ffmpeg.FS('writeFile', 'vid', await toBytes(vid));
+      ffmpeg.FS('writeFile', 'aud', await toBytes(aud));
+      await ffmpeg.run('-i', 'vid', '-i', 'aud', '-c:v', 'copy', '-c:a', 'aac', '-shortest', 'output.mp4');
+      const data = ffmpeg.FS('readFile', 'output.mp4');
+      const blob = new Blob([data.buffer], { type: 'video/mp4' });
+      return { type: 'video-audio-added', blob, name: `${vid.name.split('.').slice(0, -1).join('.')}-withaudio.mp4`, message: 'Audio added to video.' };
+    }
+  },
+
+  // ---------- Additional Audio Tools ----------
+  'audio-reverse': {
+    name: 'Reverse Audio',
+    description: 'Play audio in reverse',
+    accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
+    process: async function(file) {
+      const blob = await ffmpegRun(file, ['-i', 'input', '-af', 'areverse', `output.${file.name.split('.').pop()}`]);
+      return { type: 'audio-reversed', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-reversed.${file.name.split('.').pop()}`, message: 'Audio reversed.' };
+    }
+  },
+  'audio-speed': {
+    name: 'Change Speed',
+    description: 'Speed up or slow down audio',
+    accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
+    process: async function(file, options = {}) {
+      const speed = options.speed || 1.5;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-filter:a', `atempo=${speed}`, `-vn`, `output.${file.name.split('.').pop()}`]);
+      return { type: 'audio-speed', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-${speed}x.${file.name.split('.').pop()}`, speed, message: `Audio speed set to ${speed}x.` };
+    }
+  },
+  'audio-pitch': {
+    name: 'Change Pitch',
+    description: 'Shift audio pitch up or down',
+    accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
+    process: async function(file, options = {}) {
+      const pitch = options.pitch || 1.2;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-filter:a', `asetrate=44100*${pitch},aresample=44100`, `output.${file.name.split('.').pop()}`]);
+      return { type: 'audio-pitch', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-pitch.${file.name.split('.').pop()}`, pitch, message: `Pitch shifted ${pitch}x.` };
+    }
+  },
+  'audio-fade': {
+    name: 'Fade In/Out',
+    description: 'Add fade in and fade out to audio',
+    accepts: ['.mp3', '.wav', '.flac', '.ogg', '.m4a'],
+    process: async function(file, options = {}) {
+      const dur = options.duration || 3;
+      const blob = await ffmpegRun(file, ['-i', 'input', '-af', `afade=t=in:ss=0:d=${dur},afade=t=out:st=10:d=${dur}`, `output.${file.name.split('.').pop()}`]);
+      return { type: 'audio-faded', blob, name: `${file.name.split('.').slice(0, -1).join('.')}-faded.${file.name.split('.').pop()}`, message: `Fade in/out added (${dur}s).` };
     }
   }
 };
@@ -1389,7 +1646,6 @@ function renderToolCards() {
       return `
         <div class="tool-card" data-tool="${tool}">
           <div class="tool-icon">${getToolIcon(tool)}</div>
-          ${def.pro ? '<span class="pro-badge">Pro</span>' : ''}
           <h3>${def.name}</h3>
           <p>${def.description}</p>
           <div class="tool-formats">${formats}</div>
@@ -1439,7 +1695,7 @@ function initFileProcessing() {
 }
 
 /* =============================================
-   Build Options UI (Pro Features)
+   Build Options UI (Tool Options)
    ============================================= */
 function buildOptionsHtml(tool) {
   const opts = {
@@ -1561,7 +1817,6 @@ async function openToolModal(tool) {
       <div class="modal-body">
         <p style="color:var(--fg-secondary); margin-bottom:16px; font-size:0.9rem;">${def.description}</p>
         <p style="font-size:0.8rem; color:var(--fg-muted); margin-bottom:20px;">Accepts: ${def.accepts.map(f => f.replace('.', '')).join(', ')}</p>
-        ${def.pro ? '<div class="modal-pro-badge" style="margin-bottom:16px; display:inline-block; font-size:0.7rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--accent); background:rgba(233,69,96,0.15); padding:4px 10px; border-radius:6px;">Pro Feature</div>' : ''}
         ${buildOptionsHtml(tool)}
       </div>
       <div class="modal-footer">
