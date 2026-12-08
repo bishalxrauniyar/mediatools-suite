@@ -4,399 +4,308 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="claude:viewport-fit-sides" content="cover">
-  <title>MediaTools Suite</title>
-  <link rel="stylesheet" href="style.css">
+  <title>MediaTools Suite — All-in-One Media Editor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- PDF processing libraries -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <!-- FFmpeg.wasm for video/audio processing (UMD build exposes window.createFFmpeg) -->
+  <!-- FFmpeg.wasm for video/audio processing -->
   <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
     <div class="container">
-      <nav>
-        <div class="logo">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#1a1a2e"/>
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="#161624"/>
             <path d="M16 8 L16 24 M10 16 L22 16 M16 12 L16 20 M6 16 L26 16" stroke="#e94560" stroke-width="1.5"/>
             <circle cx="16" cy="16" r="4" fill="#e94560"/>
           </svg>
-          <span>MediaTools</span>
         </div>
-        <ul class="nav-links">
-          <li><a href="#pdf" class="active">PDF</a></li>
-          <li><a href="#image">Image</a></li>
-          <li><a href="#video">Video</a></li>
-          <li><a href="#audio">Audio</a></li>
-          <li><a href="#about">About</a></li>
-        </ul>
-        <button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme" style="background: none; border: none; padding: 8px; cursor: pointer; color: var(--fg-secondary);">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20.68 5.27a9.88 9.88 0 0 0-2.83-2.83M5.27 3.17l1.75 1.75M12 20.82a9.88 9.88 0 0 0 2.83 2.83M15.73 12.02l-1.75 1.75M12 4L4 12l8 8"/>
+        <div class="brand-text">
+          <span class="brand-name">MediaTools</span>
+          <span class="brand-tag">Suite</span>
+        </div>
+      </div>
+
+      <div class="nav-menu">
+        <a href="#pdf" class="nav-link active" data-section="pdf">PDF</a>
+        <a href="#image" class="nav-link" data-section="image">Image</a>
+        <a href="#video" class="nav-link" data-section="video">Video</a>
+        <a href="#audio" class="nav-link" data-section="audio">Audio</a>
+        <a href="#pro" class="nav-link nav-pro">Go Pro <span class="pro-badge">✨</span></a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-btn nav-search" aria-label="Search tools">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
           </svg>
         </button>
-      </nav>
+        <button class="nav-btn theme-toggle" aria-label="Toggle theme" id="themeToggle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0121 12.79"/>
+          </svg>
+        </button>
+      </div>
     </div>
-  </header>
+  </nav>
 
-  <main class="container">
-    <section id="hero">
-      <div class="hero">
+  <!-- Mobile menu button -->
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </button>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <div class="hero-grid">
         <div class="hero-content">
-          <h1>MediaTools Suite</h1>
-          <p>All-in-one PDF, image, video, and audio manipulation in your browser</p>
-          <div class="hero-buttons">
-            <a href="#pdf" class="btn btn-primary">Start Using Tools</a>
-            <a href="#about" class="btn btn-secondary">Learn More</a>
+          <span class="hero-kicker">All-in-One Media Suite</span>
+          <h1 class="hero-title">Edit, convert, and optimize<br><span class="gradient-text">PDFs, images, video & audio</span></h1>
+          <p class="hero-subtitle">Privacy-first processing directly in your browser. No uploads, no servers, no limits.</p>
+          <div class="hero-actions">
+            <a href="#pdf" class="btn btn-primary btn-large">Start with PDF Tools</a>
+            <a href="#image" class="btn btn-outline btn-large">Image Tools</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="stat-number">40+</span>
+              <span class="stat-label">Tools</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number">100%</span>
+              <span class="stat-label">Local Processing</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number">0 MB</span>
+              <span class="stat-label">Uploaded</span>
+            </div>
           </div>
         </div>
         <div class="hero-visual">
-          <svg viewBox="0 0 400 400" fill="none">
-            <rect width="400" height="400" rx="50" fill="#1a1a2e"/>
-            <path d="M200 50 L200 350 M350 200 L50 200 M200 150 L350 350 M200 250 L50 250 M150 200 L350 200" stroke="#e94560" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="200" cy="200" r="80" fill="#1a1a2e" stroke="#e94560" stroke-width="3"/>
-            <circle cx="300" cy="150" r="30" fill="#e94560"/>
-            <circle cx="100" cy="150" r="30" fill="#e94560"/>
-            <circle cx="300" cy="250" r="30" fill="#e94560"/>
-            <circle cx="100" cy="250" r="30" fill="#e94560"/>
-            <line x1="50" y1="200" x2="350" y2="200" stroke="#4ade80" stroke-width="1.5" stroke-opacity="0.3"/>
-            <line x1="200" y1="50" x2="200" y2="350" stroke="#60a5fa" stroke-width="1.5" stroke-opacity="0.3"/>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <section id="pdf" class="tools-section active">
-      <div class="section-header">
-        <h2>PDF Tools</h2>
-        <p>Manage and manipulate PDF documents</p>
-      </div>
-      <div class="tools-grid">
-        <div class="tool-card" data-tool="pdf-viewer">
-          <div class="tool-icon">📄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Viewer</h3>
-          <p>View and navigate PDF documents</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-merger">
-          <div class="tool-icon">➕</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Merger</h3>
-          <p>Merge multiple PDFs into one</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-splitter">
-          <div class="tool-icon">➖</div>
-          <h3>PDF Splitter</h3>
-          <p>Split PDF into separate pages</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-compressor">
-          <div class="tool-icon">🗜️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Compressor</h3>
-          <p>Reduce PDF file size</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-converter">
-          <div class="tool-icon">🔄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Converter</h3>
-          <p>Convert PDF to other formats</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-rotator">
-          <div class="tool-icon">↻</div>
-          <h3>PDF Rotator</h3>
-          <p>Rotate PDF pages</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-watermark">
-          <div class="tool-icon">💧</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Watermark</h3>
-          <p>Add watermark to PDF</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-watermark-remover">
-          <div class="tool-icon">🗑️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Watermark Remover</h3>
-          <p>Remove watermark from PDF</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-page-manager">
-          <div class="tool-icon">📑</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Page Manager</h3>
-          <p>Reorder, delete, rotate PDF pages</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-extractor">
-          <div class="tool-icon">🔧</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Extractor</h3>
-          <p>Extract text and images from PDF</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-sign">
-          <div class="tool-icon">✍️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Signer</h3>
-          <p>Add digital signature to PDF</p>
-        </div>
-        <div class="tool-card" data-tool="pdf-password">
-          <div class="tool-icon">🔐</div>
-          <span class="pro-badge">Pro</span>
-          <h3>PDF Password</h3>
-          <p>Protect/remove PDF password</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="image" class="tools-section">
-      <div class="section-header">
-        <h2>Image Tools</h2>
-        <p>Edit and convert images</p>
-      </div>
-      <div class="tools-grid">
-        <div class="tool-card" data-tool="image-viewer">
-          <div class="tool-icon">🖼️</div>
-          <h3>Image Viewer</h3>
-          <p>View and browse images</p>
-        </div>
-        <div class="tool-card" data-tool="image-resizer">
-          <div class="tool-icon">↕️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Image Resizer</h3>
-          <p>Resize images easily</p>
-        </div>
-        <div class="tool-card" data-tool="image-converter">
-          <div class="tool-icon">🔄</div>
-          <h3>Image Converter</h3>
-          <p>Convert between image formats</p>
-        </div>
-        <div class="tool-card" data-tool="image-compressor">
-          <div class="tool-icon">🗜️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Image Compressor</h3>
-          <p>Reduce image file size</p>
-        </div>
-        <div class="tool-card" data-tool="image-cropper">
-          <div class="tool-icon">✂️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Image Cropper</h3>
-          <p>Crop images precisely</p>
-        </div>
-        <div class="tool-card" data-tool="image-rotator">
-          <div class="tool-icon">↻</div>
-          <h3>Image Rotator</h3>
-          <p>Rotate images</p>
-        </div>
-        <div class="tool-card" data-tool="image-watermark">
-          <div class="tool-icon">💧</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Image Watermark</h3>
-          <p>Add watermark to images</p>
-        </div>
-        <div class="tool-card" data-tool="image-watermark-remover">
-          <div class="tool-icon">🗑️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Image Watermark Remover</h3>
-          <p>Remove watermark from images</p>
-        </div>
-        <div class="tool-card" data-tool="image-background-remover">
-          <div class="tool-icon">✨</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Background Remover</h3>
-          <p>Remove image background</p>
-        </div>
-        <div class="tool-card" data-tool="image-cam-scanner">
-          <div class="tool-icon">📷</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Cam Scanner</h3>
-          <p>Scan documents - edge detect, B&amp;W/color filters</p>
-        </div>
-        <div class="tool-card" data-tool="image-enhancer">
-          <div class="tool-icon">✨</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Image Enhancer</h3>
-          <p>Improve image quality</p>
-        </div>
-        <div class="tool-card" data-tool="image-format-converter">
-          <div class="tool-icon">🔄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Format Converter</h3>
-          <p>Convert between all image formats</p>
-        </div>
-        <div class="tool-card" data-tool="image-resize-preset">
-          <div class="tool-icon">📐</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Resize Preset</h3>
-          <p>Quick resize with common sizes</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="video" class="tools-section">
-      <div class="section-header">
-        <h2>Video Tools</h2>
-        <p>Process and manage video files</p>
-      </div>
-      <div class="tools-grid">
-        <div class="tool-card" data-tool="video-player">
-          <div class="tool-icon">🎬</div>
-          <h3>Video Player</h3>
-          <p>Play video files</p>
-        </div>
-        <div class="tool-card" data-tool="video-converter">
-          <div class="tool-icon">🔄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Converter</h3>
-          <p>Convert video formats</p>
-        </div>
-        <div class="tool-card" data-tool="video-compressor">
-          <div class="tool-icon">🗜️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Compressor</h3>
-          <p>Reduce video size</p>
-        </div>
-        <div class="tool-card" data-tool="video-trimmer">
-          <div class="tool-icon">✂️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Trimmer</h3>
-          <p>Trim video clips</p>
-        </div>
-        <div class="tool-card" data-tool="video-merger">
-          <div class="tool-icon">➕</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Merger</h3>
-          <p>Merge multiple videos</p>
-        </div>
-        <div class="tool-card" data-tool="video-rotator">
-          <div class="tool-icon">↻</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Rotator</h3>
-          <p>Rotate video</p>
-        </div>
-        <div class="tool-card" data-tool="video-watermark-remover">
-          <div class="tool-icon">🗑️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Watermark Remover</h3>
-          <p>Remove watermark from video</p>
-        </div>
-        <div class="tool-card" data-tool="video-editor">
-          <div class="tool-icon">✂️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Video Editor</h3>
-          <p>Full video editing suite</p>
-        </div>
-        <div class="tool-card" data-tool="video-gif-maker">
-          <div class="tool-icon">🔄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>GIF Maker</h3>
-          <p>Convert video to GIF</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="audio" class="tools-section">
-      <div class="section-header">
-        <h2>Audio Tools</h2>
-        <p>Edit and manage audio files</p>
-      </div>
-      <div class="tools-grid">
-        <div class="tool-card" data-tool="audio-player">
-          <div class="tool-icon">🎵</div>
-          <h3>Audio Player</h3>
-          <p>Play audio files</p>
-        </div>
-        <div class="tool-card" data-tool="audio-converter">
-          <div class="tool-icon">🔄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Audio Converter</h3>
-          <p>Convert audio formats</p>
-        </div>
-        <div class="tool-card" data-tool="audio-compressor">
-          <div class="tool-icon">🗜️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Audio Compressor</h3>
-          <p>Reduce audio file size</p>
-        </div>
-        <div class="tool-card" data-tool="audio-cutter">
-          <div class="tool-icon">✂️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Audio Cutter</h3>
-          <p>Trim audio clips</p>
-        </div>
-        <div class="tool-card" data-tool="audio-merger">
-          <div class="tool-icon">➕</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Audio Merger</h3>
-          <p>Merge audio files</p>
-        </div>
-        <div class="tool-card" data-tool="audio-normalizer">
-          <div class="tool-icon">📊</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Audio Normalizer</h3>
-          <p>Normalize audio volume</p>
-        </div>
-        <div class="tool-card" data-tool="audio-editor">
-          <div class="tool-icon">✂️</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Audio Editor</h3>
-          <p>Full audio editing suite</p>
-        </div>
-        <div class="tool-card" data-tool="audio-format-converter">
-          <div class="tool-icon">🔄</div>
-          <span class="pro-badge">Pro</span>
-          <h3>Format Converter</h3>
-          <p>Convert between audio formats</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="about" class="tools-section">
-      <div class="section-header">
-        <h2>About MediaTools Suite</h2>
-        <p>Your comprehensive multimedia toolkit</p>
-      </div>
-      <div class="about-content">
-        <p>MediaTools Suite is a web-based collection of tools for working with PDF documents, images, videos, and audio files. All processing happens locally in your browser, ensuring your files remain private and secure.</p>
-        <p>Built with modern web technologies, our tools leverage the latest browser APIs for file processing without requiring any software installation. Whether you need to merge PDFs, resize images, trim videos, or convert audio formats, MediaTools Suite has you covered.</p>
-        <div class="features">
-          <div class="feature">
-            <h3>🔒 Privacy First</h3>
-            <p>All files are processed locally. No data is uploaded to servers.</p>
+          <div class="visual-card visual-pdf">
+            <div class="card-badge">PDF</div>
+            <svg viewBox="0 0 100 100" class="visual-icon">
+              <rect width="70" height="85" x="15" y="8" rx="8" fill="#161624"/>
+              <path d="M15 50 L85 50 M50 15 L50 85" stroke="#e94560" stroke-width="2"/>
+              <circle cx="50" cy="30" r="6" fill="#e94560"/>
+            </svg>
+            <span class="visual-label">PDF Suite</span>
           </div>
-          <div class="feature">
-            <h3>⚡ Fast Processing</h3>
-            <p>Powerful browser-based processing with no waiting for uploads.</p>
+          <div class="visual-card visual-image">
+            <div class="card-badge">Image</div>
+            <svg viewBox="0 0 100 100" class="visual-icon">
+              <rect width="70" height="50" x="15" y="25" rx="6" fill="#161624"/>
+              <circle cx="50" cy="50" r="14" fill="#e94560"/>
+              <path d="M30 70 L50 55 L70 75" stroke="#e94560" stroke-width="3" fill="none"/>
+            </svg>
+            <span class="visual-label">Image Editor</span>
           </div>
-          <div class="feature">
-            <h3>📱 Works Everywhere</h3>
-            <p>Use on any device with a modern browser.</p>
+          <div class="visual-card visual-media">
+            <div class="card-badge">Media</div>
+            <svg viewBox="0 0 100 100" class="visual-icon">
+              <rect width="65" height="45" x="17" y="28" rx="6" fill="#161624"/>
+              <circle cx="35" cy="50" r="8" fill="#e94560"/>
+              <path d="M50 30 L50 70 M65 50 L35 50" stroke="#e94560" stroke-width="3"/>
+            </svg>
+            <span class="visual-label">Video & Audio</span>
           </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <div class="footer-content">
-        <div class="logo-footer">
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#1a1a2e"/>
-            <path d="M16 8 L16 24 M10 16 L22 16 M16 12 L16 20 M6 16 L26 16" stroke="#e94560" stroke-width="1.5"/>
-            <circle cx="16" cy="16" r="4" fill="#e94560"/>
-          </svg>
-          <span>MediaTools</span>
-        </div>
-        <p>2024 MediaTools Suite. All rights reserved.</p>
-        <div class="footer-links">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-          <a href="#">Contact</a>
         </div>
       </div>
     </div>
+    <div class="hero-scroll">
+      <svg width="20" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 19V5"/><path d="M19 12H5"/><path d="M12 19L5 12M12 19L19 12"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Tools Sections -->
+  <section class="tools-section" id="pdf">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">Document Tools</div>
+        <h2 class="section-title">PDF Tools</h2>
+        <p class="section-desc">Merge, split, compress, convert, sign, and secure PDF documents</p>
+      </div>
+      <div class="tools-grid" id="pdf-grid">
+        <!-- PDF tool cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-section" id="image">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">Image Tools</div>
+        <h2 class="section-title">Image Tools</h2>
+        <p class="section-desc">Resize, convert, compress, crop, enhance, and scan images</p>
+      </div>
+      <div class="tools-grid" id="image-grid">
+        <!-- Image tool cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-section" id="video">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">Video Tools</div>
+        <h2 class="section-title">Video Tools</h2>
+        <p class="section-desc">Convert, compress, trim, merge, rotate, and create GIFs</p>
+      </div>
+      <div class="tools-grid" id="video-grid">
+        <!-- Video tool cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-section" id="audio">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">Audio Tools</div>
+        <h2 class="section-title">Audio Tools</h2>
+        <p class="section-desc">Convert, compress, cut, merge, normalize, and edit audio</p>
+      </div>
+      <div class="tools-grid" id="audio-grid">
+        <!-- Audio tool cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Pro Section -->
+  <section class="pro-section" id="pro">
+    <div class="container">
+      <div class="pro-content">
+        <div class="pro-text">
+          <h2 class="pro-title">Unlock Pro Features</h2>
+          <p class="pro-desc">Advanced batch processing, higher quality output, handwritten signatures, cam scanner, and more.</p>
+          <ul class="pro-features">
+            <li><span class="check">✓</span> Batch processing for all tools</li>
+            <li><span class="check">✓</span> Handwritten signature upload</li>
+            <li><span class="check">✓</span> Cam scanner with edge detection</li>
+            <li><span class="check">✓</span> Higher resolution exports</li>
+            <li><span class="check">✓</span> Priority processing</li>
+          </ul>
+          <a href="#" class="btn btn-primary btn-large">Upgrade to Pro</a>
+        </div>
+        <div class="pro-visual">
+          <div class="pro-card">
+            <div class="pro-card-badge">Pro</div>
+            <svg viewBox="0 0 100 100" class="pro-icon">
+              <rect width="80" height="70" x="10" y="15" rx="10" fill="#161624"/>
+              <path d="M30 30 L70 70" stroke="#e94560" stroke-width="3" stroke-linecap="round"/>
+              <path d="M70 30 L30 70" stroke="#e94560" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <span class="pro-card-label">Unlocked Tools</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="about-content">
+        <div class="about-text">
+          <h2 class="about-title">Privacy First. Always.</h2>
+          <p class="about-desc">Every file you process stays on your device. MediaTools Suite runs entirely in your browser using WebAssembly, Canvas API, and modern browser technologies. Nothing is ever uploaded to a server.</p>
+          <div class="about-features">
+            <div class="feature-item">
+              <div class="feature-icon">🔒</div>
+              <div>
+                <h4>Client-Side Processing</h4>
+                <p>All tools run in your browser. Your files never leave your computer.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">⚡</div>
+              <div>
+                <h4>No Installation</h4>
+                <p>Works in any modern browser. No software to download or install.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">📱</div>
+              <div>
+                <h4>Cross-Platform</h4>
+                <p>Desktop, tablet, or mobile — edit media anywhere.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual">
+          <div class="about-card">
+            <div class="about-card-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e94560" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <h3>100% Private</h3>
+            <p>Zero data leaves your device</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-icon">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="#161624"/>
+              <path d="M16 8 L16 24 M10 16 L22 16 M16 12 L16 20 M6 16 L26 16" stroke="#e94560" stroke-width="1.5"/>
+              <circle cx="16" cy="16" r="4" fill="#e94560"/>
+            </svg>
+          </div>
+          <div class="footer-brand-text">
+            <span class="footer-brand-name">MediaTools</span>
+            <span class="footer-brand-tag">Suite</span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <div class="footer-link-group">
+            <h4>Tools</h4>
+            <a href="#pdf">PDF Tools</a>
+            <a href="#image">Image Tools</a>
+            <a href="#video">Video Tools</a>
+            <a href="#audio">Audio Tools</a>
+          </div>
+          <div class="footer-link-group">
+            <h4>Company</h4>
+            <a href="#about">About</a>
+            <a href="#pro">Go Pro</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+          </div>
+        </div>
+        <div class="footer-social">
+          <span class="footer-social-label">Follow us</span>
+          <div class="footer-social-icons">
+            <a href="#" class="social-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V8.46H10.44V6.26C10.44 4.97 11.82 4 13.4 4C14.98 4 15.75 4.18 15.75 4.18V8.46H15.2L14.24 13.97H10.44V21.96H13.94C18.06 21.96 21.56 17.5 21.56 12.06C21.56 6.53 17.5 2.04 12 2.04Z"/></svg></a>
+            <a href="#" class="social-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V12C22 10.9 21.1 10 20 10H12V7L8 7L8 10H4V6C4 4.9 4.9 4 6 4H20C21.1 4 22 4.9 22 6V6Z"/></svg></a>
+            <a href="#" class="social-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12C0 17.3 3.88 21.72 9.2 23.66C9.53 23.75 9.63 23.64 9.63 23.53V22.35H6.93V15.55H9.63V13.17C9.63 11.11 10.22 9.5 11.79 9.5C12.28 9.5 12.67 9.63 13 9.75V11.6C12.8 11.65 12.5 12 12.5 12H14.3V15.1H15.8L17.2 13.1H14.3V9.9C14.3 8.4 15.3 7.25 16.8 7.25C17.7 7.25 18.5 7.79 18.5 8.7V12.3H19.4C19.8 12.3 20.2 12.6 20.2 12.9C20.2 13.5 20 14.2 19.6 14.7C23.1 15.6 24 19.2 24 12C24 5.37 18.63 0 12 0Z"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 MediaTools Suite. All rights reserved. Built for privacy.</p>
+      </div>
+    </div>
   </footer>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
 
   <script src="script.js"></script>
 </body>
