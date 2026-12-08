@@ -1,0 +1,9 @@
+node_modules/
+resourcesjs/node_modules/
+resources/node_modules/
+.DS_Store
+*.log
+dist/
+build/
+.vercel/
+.netlify/
